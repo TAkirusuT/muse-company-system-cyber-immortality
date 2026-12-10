@@ -1,21 +1,12 @@
 ---
 name: cyber-immortality
-description: Cyber immortality for a Muse personal agent: the assistant's rules, memory, skills and connectors live permanently in a shared cloud-drive folder, kept current by a two-way sync protocol, so the data is always *somewhere* — whichever Muse account the user opens, it reads the pack and is the same assistant. Use when the user wants their Muse to survive account switches, rotate between accounts without splitting into two different assistants, or set up the sync that makes that possible. Standalone: works with whatever file layout the user already has.
+description: Use when the user wants their Muse to survive account switches or rotate accounts as the same assistant — rules/memory/skills live in a cloud-drive pack kept current by a manual sync protocol. Standalone; any file layout.
 ---
 
 # Cyber Immortality（赛博永生）
 
-**Core idea: the account is just a body. The data is the soul — and the soul lives in the cloud, not in any account.**
+**Core idea: the account is just a body; the data is the soul, and the soul lives in the cloud** — a secret-free pack permanently in a shared drive folder, kept current by sync; any account that reads it is the same assistant. A one-time export alone is just moving house, not immortality. (Why: see repo README.)
 
-An assistant dies when its account's quota ends *only if* everything it is — rules, memory, skills, working style — exists solely inside that account. Cyber immortality removes that single point of death:
-
-- The assistant's files live **permanently** in a shared cloud-drive folder, in a secret-free pack.
-- A **sync protocol** keeps that pack current: whichever account is in use, its changes flow back into the pack.
-- Any Muse account that reads the pack **becomes** the same assistant. Not a copy of a dead one — the same one, continuing.
-
-Merely exporting a one-time package is **not** immortality; that's just moving house. Immortality is the data being *always there* — not on this account, then on that one — kept alive by sync. The one-time pack still exists in this skill, but only as the **bootstrap**: how a new account first connects to the living data.
-
----
 
 ## The channel
 
@@ -40,14 +31,16 @@ handover-brief.md      <- context that lives in chats and can't travel (see belo
 
 Only distilled files — never raw logs, transcripts, or process files.
 
+**Size caps （体积上限）.** Pack total: warn above **5 MB**, hard-stop and trim above **10 MB** (usual culprits: node_modules, media, caches sneaking into skill folders). Handover brief: warn above **8 KB** — it's distilled conclusions, not a transcript; if it keeps growing, stale items aren't being closed.
+
 ## The sync protocol (the lifeline)
 
 ### Push — the account in use changed something
 
 1. Trigger: this side changed something structural — rules, memory, skills, connectors. Routine chat doesn't count.
-2. Rebuild the pack from the current files (full rebuild every time; don't patch the old pack).
-3. Fill a fresh `VERSION.md`: build timestamp + complete file manifest.
-4. Run the **secret scan** (red line below). Fix every hit before upload.
+2. **Incremental rebuild （增量重建）.** Diff current files against the manifest in the last pack's `VERSION.md` (path + size/mtime or hash); only changed/added/removed files are processed — unchanged files carry over untouched. First pack ever: full build.
+3. Fill a fresh `VERSION.md`: build timestamp + complete file manifest (all files, not just changed ones).
+4. Run the **secret scan** (red line below) on every changed/added file, plus a **manifest integrity check**: every manifest entry exists in the pack, every pack file is in the manifest, sizes match. Fix every hit before upload.
 5. Upload as a **new** entry in the shared folder. Never overwrite in place.
 
 ### Pull — another account takes over
