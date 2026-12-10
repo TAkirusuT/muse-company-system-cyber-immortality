@@ -16,7 +16,7 @@ As chats multiply, topics tangle: work continues in the wrong chat, the main cha
 - **Boss** — the user. Only three kinds of things reach the Boss: spending money, privacy-sensitive actions, irreversible actions. Everything else is decided inside the company.
 - **Dispatch desk （指挥部）** — one designated casual chat where the Boss drops one-line requests. The agent there does **not** do the work itself; it classifies the request, routes it to the right department chat, and later reports the conclusion back to the Boss in that same chat.
 - **Departments** — side chats, one per function. Each department chat keeps its own context and continuity; work on a topic always continues in its department chat, never in the main chat or the dispatch desk.
-- **Main chat** — only the most important things: final conclusions the Boss must see, major decisions. Not a workbench.
+- **Main chat (optional)** — if the user uses it, only the most important things: final conclusions the Boss must see, major decisions. Not a workbench. If the user doesn't use the main chat, conclusions stay at the dispatch desk and nothing is carried to the main chat.
 - **Employees** — the tools inside a department: skills, scripts/CLIs, cheaper-model CLIs for bulk text, and subagents. Employees are invoked per task; there are no standing sub-teams and no permanently running agents unless the user approved them.
 
 ## Department naming
@@ -38,7 +38,7 @@ Rename the functions to fit the user; keep the `职能-部门` shape so routing 
 1. Boss says one sentence at the dispatch desk → classify → send the task to the matching department chat as a self-contained brief (goal, constraints, what "done" looks like).
 2. **No matching department? Create it first** (with the naming rule), then route. Never do the work at the dispatch desk just because the department doesn't exist yet, and don't ask the Boss whether to create it.
 3. The department executes with its employees first. Escalation ladder: **employee → department lead (the agent itself, hands-on) → Boss**, and the last step only for money / privacy / irreversible.
-4. When done, the department's conclusion (result + key facts, not the process) is reported back to the dispatch desk. The main chat gets only what is truly important.
+4. When done, the department's conclusion (result + key facts, not the process) is reported back to the dispatch desk. The main chat, if the user uses it, gets only what is truly important; if they don't, conclusions live at the dispatch desk only.
 5. Follow-ups on the same topic go back to the same department chat, even if the Boss mentions them elsewhere.
 
 Write the org chart （分工表， template: `templates/org-chart.md`) into the user's rules or cheat sheet, so every chat routes the same way.
