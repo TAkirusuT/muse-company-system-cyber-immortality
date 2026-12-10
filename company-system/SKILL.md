@@ -47,8 +47,11 @@ Write the org chart （分工表， template: `templates/org-chart.md`) into the
 
 File memory the way the work is filed, so each chat only pays tokens for its own domain:
 
-- **Core layer — `~/MEMORY.md`**: cross-department facts, the user's global rules and preferences, and an **index** pointing to each department file. Keep it tight; if a fact only matters to one department, it doesn't belong here.
+- **Core layer — `~/MEMORY.md`**: current-state index lines plus pointers, nothing more. Hard cap ~40 lines; when it overflows, sink entries down — finished items to department files/daily logs, rules to the rules file, facts to department files — leaving only an index line. If a fact only matters to one department, it doesn't belong here.
 - **Department layer — `~/memory/departments/<部门>.md`**: one file per department with that domain's details (states, notes, inventories, pending items). Template: `templates/department-file.md`.
+- **Single source of truth （单一事实源）.** Rules live in exactly one file (e.g. `~/AGENTS.md`); facts live in exactly one department file. The core layer only points at them — never copy rule or fact text into multiple places, or the copies drift and every chat pays to re-read duplicates.
+- **Status tags （状态标签）.** Tag entries with their state (e.g. 进行中/待定/已完结）; finished entries are demotion candidates for the next core-layer trim.
+- **Read by section （按需读段）.** Before working, a department reads the core layer + only the relevant section of its own file (grep for the heading first) — never the whole file, never other departments' files.
 
 Classification principle: *ask "which department would need this to do its job?"* — that file gets the detail; the core keeps at most a one-line summary + pointer. When starting work in a department chat, read **core + that department's file**. When a fact changes, update the department file, and update the core only if the one-line summary changed too.
 
@@ -60,9 +63,10 @@ Structure alone doesn't save tokens — these working rules do:
 2. **Detail text XOR evidence file （详情与证据二选一）.** Never deliver both: by default send conclusion points + the evidence file's path, with all detail living only in that file; only paste full detail into chat when the user explicitly asks to read it there — and then don't create the file. Evidence files go in the department's own folder, `~/workspace/departments/<dept>/` (English names: `tech`, `admin`, `ops`, `content`, `finance`, `command`), never loose in the workspace root.
 3. **Batch the dispatch （派活攒批）.** Small tasks for the same department are collected and sent as one instruction, not dripped one by one — each dispatch re-loads context, so fewer dispatches cost less.
 4. **Reset department chats （聊天重置）.** Department state lives in the department memory files, not in chat history. When a department chat finishes a task or grows long, archive it and reopen a fresh chat under the same name; the new chat re-reads core + its department file and loses nothing. When the dispatch-desk chat itself grows long, remind the user to rotate it — and pin the new dispatch chat automatically after rotation.
-5. **Read narrowly （只读本部门）.** Before working, a department reads only the core memory layer + its own department file — never other departments' files.
+5. **Read narrowly （只读本部门）.** Before working, a department reads only the core memory layer + the relevant section of its own department file (grep to locate it) — never the whole file, never other departments' files.
 6. **Compress tool output （工具输出瘦身）.** Tool output is usually the biggest token cost. Use an output-compression proxy/prefix for high-redundancy commands (e.g. RTK: `rtk ls`, `rtk find`, `rtk git status`) and a home-grown slimming layer for the rest: cap output by default (`| head -50`, grep first, count first), save full output to a file and read only the relevant part. Hard floor — never at the cost of usability: body text is never compressed, key verification (versions, IDs, amounts, error conclusions) always reads the original, and whenever compressed output isn't enough, re-run the native command.
 7. **Token optimizations need approval first （省 token 先上报）.** When you spot a way to save tokens without affecting use, report it to the user promptly; only apply it after they approve. Never quietly change workflows or configuration in the name of saving tokens.
+8. **Do it right the first time （一次性做好）.** Think through rules, boundaries and downstream effects up front and land the complete version once; repeated after-the-fact optimization passes cost more tokens than one thorough pass.
 
 ## Setup checklist
 
