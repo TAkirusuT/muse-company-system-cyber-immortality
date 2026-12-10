@@ -19,7 +19,7 @@ description: Use when the user wants their Muse to survive account switches or r
 START_HERE.md          <- self-executing instructions for a Muse reading the pack
 VERSION.md             <- pack timestamp + file manifest
 AGENTS.md              <- working rules
-MEMORY.md              <- long-term memory
+MEMORY.md              <- memory core/index (standalone use: may hold the user's whole long-term memory; layered setups keep detail in memory/ files)
 USER.md / IDENTITY.md / SOUL.md
 <速查表>.md            <- verified-facts cheat sheet (if the user keeps one)
 runbooks/              <- fixed procedures (if any)

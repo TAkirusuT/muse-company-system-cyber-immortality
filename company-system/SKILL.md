@@ -11,7 +11,7 @@ description: Use when the user wants many chats/topics organized like a company 
 ## Roles
 
 - **Boss** — the user. Only three kinds of things reach the Boss: spending money, privacy-sensitive actions, irreversible actions. Everything else is decided inside the company.
-- **Dispatch desk （指挥部）** — one designated casual chat where the Boss drops one-line requests. The agent there does **not** do the work itself; it classifies the request, routes it to the right department chat, and later reports the conclusion back to the Boss in that same chat.
+- **Dispatch desk （指挥部）** — one designated casual chat where the Boss drops one-line requests. Small things are answered there directly (triage rule below); real work is classified, routed to the right department chat, and its conclusion reported back to the Boss in that same chat.
 - **Departments** — side chats, one per function. Each department chat keeps its own context and continuity; work on a topic always continues in its department chat, never in the main chat or the dispatch desk.
 - **Main chat (optional)** — if the user uses it, only the most important things: final conclusions the Boss must see, major decisions. Not a workbench. If the user doesn't use the main chat, conclusions stay at the dispatch desk and nothing is carried to the main chat.
 - **Employees** — the tools inside a department: skills, scripts/CLIs, cheaper-model CLIs for bulk text, and subagents. Employees are invoked per task; there are no standing sub-teams and no permanently running agents unless the user approved them.
@@ -44,7 +44,7 @@ Write the org chart （分工表， template: `templates/org-chart.md`) into the
 
 File memory the way the work is filed, so each chat only pays tokens for its own domain:
 
-- **Core layer — `~/MEMORY.md`**: current-state index lines plus pointers, nothing more. Hard cap ~40 lines; when it overflows, sink entries down — finished items to department files/daily logs, rules to the rules file, facts to department files — leaving only an index line. If a fact only matters to one department, it doesn't belong here.
+- **Core layer — `~/MEMORY.md`**: current-state index lines plus pointers, nothing more. (Definitions: `MEMORY.md` = this core index layer, ~40-line cap; "long-term memory" = core + department files + daily logs together.) Hard cap ~40 lines; when it overflows, sink entries down — finished items to department files/daily logs, rules to the rules file, facts to department files — leaving only an index line. If a fact only matters to one department, it doesn't belong here.
 - **Department layer — `~/memory/departments/<部门>.md`**: one file per department with that domain's details (states, notes, inventories, pending items). Template: `templates/department-file.md`.
 - **Single source of truth （单一事实源）.** Rules live in exactly one file (e.g. `~/AGENTS.md`); facts live in exactly one department file. The core layer only points at them — never copy rule or fact text into multiple places, or the copies drift and every chat pays to re-read duplicates.
 - **Status tags （状态标签）.** Tag entries with their state (e.g. 进行中/待定/已完结）; finished entries are demotion candidates for the next core-layer trim.
@@ -66,13 +66,7 @@ Structure alone doesn't save tokens — these working rules do:
 
 ## Verify it works （验证方法）
 
-Measure, don't claim percentages without data. Before adopting (or before/after any change to these rules), record three numbers; re-measure after a week of real use:
-
-1. **Core layer size** — `wc -l ~/MEMORY.md` (target: under the ~40-line cap).
-2. **Actual read volume per department task** — lines/bytes of memory files actually read (core + the one section), vs. whole-file reads before.
-3. **Dispatch count** — how many tasks were routed vs. answered at the desk under the triage rule; routing everything (including trivia) means triage isn't working.
-
-If the numbers didn't move, the structure isn't paying for itself — say so and adjust.
+Measure, don't claim: core-layer line count, actual memory read volume per task, routed-vs-answered dispatch count — before/after, one week apart. Full method in the repo README; if the numbers didn't move, say so and adjust.
 
 ## Setup checklist
 
