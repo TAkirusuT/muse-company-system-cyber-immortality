@@ -35,8 +35,8 @@ Rename the functions to fit the user; keep the `职能-部门` shape so routing 
 
 ## Routing rules
 
-1. Boss says one sentence at the dispatch desk → classify → send the task to the matching department chat as a self-contained brief (goal, constraints, what "done" looks like).
-2. **No matching department? Create it first** (with the naming rule), then route. Never do the work at the dispatch desk just because the department doesn't exist yet, and don't ask the Boss whether to create it.
+1. **Triage first （分级派活）.** Chit-chat, small things, and anything answerable in one line are answered directly at the dispatch desk — no routing, no evidence file, no process. Only real work (installs/deploys, research, registrations, batch processing) gets routed: classify → send the task to the matching department chat as a self-contained brief (goal, constraints, what "done" looks like). Routing overhead must never cost more than the task itself.
+2. **No matching department? Create it first** (with the naming rule), then route. Never do real work at the dispatch desk just because the department doesn't exist yet, and don't ask the Boss whether to create it.
 3. The department executes with its employees first. Escalation ladder: **employee → department lead (the agent itself, hands-on) → Boss**, and the last step only for money / privacy / irreversible.
 4. When done, the department's conclusion (result + key facts, not the process) is reported back to the dispatch desk. The main chat, if the user uses it, gets only what is truly important; if they don't, conclusions live at the dispatch desk only.
 5. Follow-ups on the same topic go back to the same department chat, even if the Boss mentions them elsewhere.
