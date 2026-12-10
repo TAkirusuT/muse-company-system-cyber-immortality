@@ -5,73 +5,34 @@ description: Use when the user wants many chats/topics organized like a company 
 
 # Company System（公司制分工）
 
-**One job: organize the work** — a dispatch desk routes real work to department chats; memory is filed the same way. (Why: see repo README.)
+**One job: organize the work** — a dispatch desk routes real work to department chats; memory is filed the same way. (Why: repo README.)
 
+## Roles in one breath
 
-## Roles
+- **Boss** = user. Only money / privacy / irreversible reach the Boss.
+- **Dispatch desk （指挥部）** = one casual chat; small things answered there, real work routed out, conclusions reported back there.
+- **Departments** = side chats named 「职能-部门」, one per function; topic work always continues in its department chat.
+- **Main chat (optional)** = only the most important things if used; if unused, conclusions stay at the desk.
+- **Employees** = skills/scripts/cheap-model CLIs/subagents inside a department, invoked per task; no standing sub-teams.
 
-- **Boss** — the user. Only three kinds of things reach the Boss: spending money, privacy-sensitive actions, irreversible actions. Everything else is decided inside the company.
-- **Dispatch desk （指挥部）** — one designated casual chat where the Boss drops one-line requests. Small things are answered there directly (triage rule below); real work is classified, routed to the right department chat, and its conclusion reported back to the Boss in that same chat.
-- **Departments** — side chats, one per function. Each department chat keeps its own context and continuity; work on a topic always continues in its department chat, never in the main chat or the dispatch desk.
-- **Main chat (optional)** — if the user uses it, only the most important things: final conclusions the Boss must see, major decisions. Not a workbench. If the user doesn't use the main chat, conclusions stay at the dispatch desk and nothing is carried to the main chat.
-- **Employees** — the tools inside a department: skills, scripts/CLIs, cheaper-model CLIs for bulk text, and subagents. Employees are invoked per task; there are no standing sub-teams and no permanently running agents unless the user approved them.
+## Every-task judgments （每次必用）
 
-## Department naming
+1. **Triage （分级派活）.** Answer at the desk when ALL hold: no department context needed, at most one quick check, answerable in ~2 minutes. Else route as a self-contained brief (goal, constraints, done = ?). Routing must never cost more than the task.
+2. **No matching department? Create it first** (「职能-部门」 naming), then route. Don't ask the Boss.
+3. **Escalation:** employee → department lead hands-on → Boss (money/privacy/irreversible only).
+4. **Receipt reporting （回执制）.** Conclusion points (a few lines) + evidence path/link. Detail text XOR evidence file, never both; default = points + file path, detail only in the file (`~/workspace/departments/<dept>/`, English: tech/admin/ops/content/finance/command). Full detail in chat only when the user asks — then no file. Raw output/logs never enter or cross chats.
+5. **Memory read rule.** Before department work: read core `~/MEMORY.md` + only the relevant section of your own department file (grep the heading). Never whole file, never other departments'.
+6. **Batch + reset.** Same-department small tasks go as one dispatch. Department state lives in files, not chat history: archive/reopen long department chats under the same name; remind the user to rotate a long dispatch chat and pin the new one.
+7. **Compress tool output** for high-redundancy commands (e.g. RTK prefix) + cap/grep-first/save-full-read-part. Floor: body text never compressed, key verification reads the original, insufficient output → re-run native.
+8. **Token optimizations:** report to the user first, apply only after approval. **Do it right the first time** — one thorough pass beats repeated optimization passes.
 
-Every department side chat is named **「职能-部门」** (function-department), e.g. `环境管理-技术部`. The five default departments:
+## Must-read references （防跳过细节）
 
-| 部门 | 职能侧聊命名 | 管什么 |
-|---|---|---|
-| 技术部 | 环境管理-技术部 | 安装部署、基础设施、技能与连接器（先审后装）、自建面板/小站 |
-| 内容部 | 视频管理-内容部 | 视频、播客、图文内容、形象/头像 |
-| 行政部 | 账号管理-行政部 | 注册登录、账号、域名、密钥与密码（只记"存在"，不记值） |
-| 财务部 | 财务管理-财务部 | 赚钱副业、预算、免费资源筛选 |
-| 运营部 | 自动化运营-运营部 | 自动化、网关/机器人、定时任务、省 token 体系 |
+- **Setting up / renaming departments / writing the org chart / unsure which department owns a topic** → read `reference/routing.md` first.
+- **Writing or trimming memory, core over ~40 lines, deciding where a fact belongs** → read `reference/memory.md` first.
+- **Claiming the system saves tokens, or a week after adoption/changes** → read `reference/verify.md` and measure; never claim unmeasured percentages.
+- Templates: `templates/org-chart.md` (org chart), `templates/department-file.md` (department file).
 
-Rename the functions to fit the user; keep the `职能-部门` shape so routing stays readable at a glance.
+## Setup
 
-## Routing rules
-
-1. **Triage first （分级派活）.** Answer directly at the dispatch desk when ALL three hold: needs no department context, at most one quick check, answerable within ~2 minutes. No routing, no evidence file, no process. Everything else (installs/deploys, research, registrations, batch processing) gets routed: classify → send the task to the matching department chat as a self-contained brief (goal, constraints, what "done" looks like). Routing overhead must never cost more than the task itself.
-2. **No matching department? Create it first** (with the naming rule), then route. Never do real work at the dispatch desk just because the department doesn't exist yet, and don't ask the Boss whether to create it.
-3. The department executes with its employees first. Escalation ladder: **employee → department lead (the agent itself, hands-on) → Boss**, and the last step only for money / privacy / irreversible.
-4. When done, the department's conclusion (result + key facts, not the process) is reported back to the dispatch desk. The main chat, if the user uses it, gets only what is truly important; if they don't, conclusions live at the dispatch desk only.
-5. Follow-ups on the same topic go back to the same department chat, even if the Boss mentions them elsewhere.
-
-Write the org chart （分工表， template: `templates/org-chart.md`) into the user's rules or cheat sheet, so every chat routes the same way.
-
-## Two-layer memory
-
-File memory the way the work is filed, so each chat only pays tokens for its own domain:
-
-- **Core layer — `~/MEMORY.md`**: current-state index lines plus pointers, nothing more. (Definitions: `MEMORY.md` = this core index layer, ~40-line cap; "long-term memory" = core + department files + daily logs together.) Hard cap ~40 lines; when it overflows, sink entries down — finished items to department files/daily logs, rules to the rules file, facts to department files — leaving only an index line. If a fact only matters to one department, it doesn't belong here.
-- **Department layer — `~/memory/departments/<部门>.md`**: one file per department with that domain's details (states, notes, inventories, pending items). Template: `templates/department-file.md`.
-- **Single source of truth （单一事实源）.** Rules live in exactly one file (e.g. `~/AGENTS.md`); facts live in exactly one department file. The core layer only points at them — never copy rule or fact text into multiple places, or the copies drift and every chat pays to re-read duplicates.
-- **Status tags （状态标签）.** Tag entries with their state (e.g. 进行中/待定/已完结）; finished entries are demotion candidates for the next core-layer trim.
-- **Read by section （按需读段）.** Before working, a department reads the core layer + only the relevant section of its own file (grep for the heading first) — never the whole file, never other departments' files.
-
-Classification principle: *ask "which department would need this to do its job?"* — that file gets the detail; the core keeps at most a one-line summary + pointer. When a fact changes, update the department file, and update the core only if the one-line summary changed too.
-
-## Token discipline （省 token 纪律）
-
-Structure alone doesn't save tokens — these working rules do:
-
-1. **Receipt-style reporting （回执制）.** A department reports back with conclusion points only (a few lines) plus pointers to evidence (file paths/links). Raw tool output, long logs and full-text comparisons are written to files, never pasted into chats and never carried across chats. Whoever needs the detail opens the file.
-2. **Detail text XOR evidence file （详情与证据二选一）.** Never deliver both: by default send conclusion points + the evidence file's path, with all detail living only in that file; only paste full detail into chat when the user explicitly asks to read it there — and then don't create the file. Evidence files go in the department's own folder, `~/workspace/departments/<dept>/` (English names: `tech`, `admin`, `ops`, `content`, `finance`, `command`), never loose in the workspace root.
-3. **Batch the dispatch （派活攒批）.** Small tasks for the same department are collected and sent as one instruction, not dripped one by one — each dispatch re-loads context, so fewer dispatches cost less.
-4. **Reset department chats （聊天重置）.** Department state lives in the department memory files, not in chat history. When a department chat finishes a task or grows long, archive it and reopen a fresh chat under the same name; the new chat re-reads the core layer and loses nothing (department sections are read on demand, per Two-layer memory). When the dispatch-desk chat itself grows long, remind the user to rotate it — and pin the new dispatch chat automatically after rotation.
-5. **Compress tool output （工具输出瘦身）.** Tool output is usually the biggest token cost. Use an output-compression proxy/prefix for high-redundancy commands (e.g. RTK: `rtk ls`, `rtk find`, `rtk git status`) and a home-grown slimming layer for the rest: cap output by default (`| head -50`, grep first, count first), save full output to a file and read only the relevant part. Hard floor — never at the cost of usability: body text is never compressed, key verification (versions, IDs, amounts, error conclusions) always reads the original, and whenever compressed output isn't enough, re-run the native command.
-6. **Token optimizations need approval first （省 token 先上报）.** When you spot a way to save tokens without affecting use, report it to the user promptly; only apply it after they approve. Never quietly change workflows or configuration in the name of saving tokens.
-7. **Do it right the first time （一次性做好）.** Think through rules, boundaries and downstream effects up front and land the complete version once; repeated after-the-fact optimization passes cost more tokens than one thorough pass.
-
-## Verify it works （验证方法）
-
-Measure, don't claim: core-layer line count, actual memory read volume per task, routed-vs-answered dispatch count — before/after, one week apart. Full method in the repo README; if the numbers didn't move, say so and adjust.
-
-## Setup checklist
-
-1. Agree the department list and names with the user.
-2. Create/rename the side chats to the `职能-部门` pattern; designate the dispatch-desk chat.
-3. Write the org chart into the user's rules/cheat sheet.
-4. Split memory into the two layers.
-5. Tell the user: from now on, just talk to the dispatch desk.
+Agree departments → create/rename chats → write org chart into rules/cheat sheet → split memory into two layers → tell the user: just talk to the dispatch desk.

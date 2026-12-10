@@ -26,15 +26,9 @@
 - 任何新账号读包里那份自执行说明 `START_HERE.md`，按顺序覆盖、逐项打勾回报，就**接上这份活数据**，成为同一个助手——这不是把旧助手打包搬家，而是同一份数据换了个躯壳继续活。
 - 三个硬限制先说清：连接器授权不随文件走（每个账号各自连接）、密钥绝不入包（各账号走安全录入）、聊天记录搬不过去（靠每包一页**交接简报**传未决事项和当前状态）。
 
-## 验证方法（company-system 是否真省 token）
+## 验证方法
 
-不宣称无据百分比，量三个数，改前改后各测一次、间隔一周真实使用：
-
-1. **核心层行数**：`wc -l ~/MEMORY.md`，目标在约 40 行上限内。
-2. **每任务实际读取量**：部门干活时实际读的记忆行数/字节（核心 + 相关小节），对比以前整份读。
-3. **派活次数**：多少任务被路由、多少在派活台直答——小事也被路由说明分级派活没生效。
-
-数字没动，就说明结构没回本，如实说并调整。
+量三个数（核心行数 / 实际读取量 / 派活次数），改前改后对比，不宣称无据百分比。方法全文见 `company-system/reference/verify.md`。
 
 ## 怎么装
 
@@ -43,11 +37,13 @@
 ```
 ~/workspace/custom-skills/
 ├── company-system/
-│   ├── SKILL.md
+│   ├── SKILL.md            # 骨架：每次必用的判断 + 何时读哪个 reference
+│   ├── reference/          # routing / memory / verify（按需读）
 │   └── templates/          # 分工表 / 部门档案
 └── cyber-immortality/
-    ├── SKILL.md
-    └── templates/          # START_HERE / VERSION / 交接简报
+    ├── SKILL.md            # 骨架：每次同步必用的判断
+    ├── reference/          # sync 协议全文（按需读）
+    └── templates/          # pack-layout / START_HERE / VERSION / 交接简报
 ```
 
 ## License
