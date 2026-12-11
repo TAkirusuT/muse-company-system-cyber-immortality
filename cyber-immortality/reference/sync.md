@@ -5,21 +5,27 @@ Read this when: building/rebuilding a pack, pulling, or first-time setup.
 ## Push — the account in use changed something
 
 1. Trigger: this side changed something structural — rules, memory, skills, connectors. Routine chat doesn't count.
-2. **Incremental rebuild （增量重建）.** Diff current files against the manifest in the last pack's `VERSION.md` (path + size/mtime or hash); only changed/added/removed files are processed — unchanged files carry over untouched. First pack ever: full build.
+2. **Incremental rebuild （增量重建）.** Diff current files against the manifest in the last pack's `VERSION.md` (path + size/mtime or hash); only changed/added/removed files are processed — unchanged files carry over untouched. First pack ever: full build. Run `../scripts/pack_diff_redact.py <pack> --prev-version <last VERSION.md> --write-manifest <file>` for the diff + a sha256 manifest to paste into the new `VERSION.md`; run `../scripts/inspect_pack.py <pack>` for the size caps.
 3. Fill a fresh `VERSION.md`: build timestamp + complete file manifest (all files, not just changed ones).
-4. Run the **secret scan** on every changed/added file, plus a **manifest integrity check**: every manifest entry exists in the pack, every pack file is in the manifest, sizes match. Fix every hit before upload.
+4. Run the **secret scan** (`pack_diff_redact.py`, `--redact-to` for a redacted copy) on every changed/added file, plus a **manifest integrity check**: every manifest entry exists in the pack, every pack file is in the manifest, sizes match. Fix every hit before upload.
 5. Upload as a **new** entry in the shared folder, tagged 「最新」. Never overwrite in place. Keep exactly **two** packs: latest + previous (rollback); delete older.
 
 ## Pull — another account takes over
 
 1. **Only when the user says so** — "sync", "读同步包", or equivalent. Never pull unprompted, never on a schedule.
 2. Pick the pack marked latest with the newest `VERSION.md` timestamp.
-3. Apply per its `START_HERE.md`: fixed order (rules → identity/memory → cheat sheet & runbooks → skills & connectors → other memory files), whole-directory replacement, deletions included.
+3. Apply per its `START_HERE.md`: fixed order (rules → identity/memory → cheat sheet & runbooks → skills & connectors → other memory files), whole-directory replacement, deletions included — except `memory/departments/*.md`, which go through `conflict_check.py` first (see Conflict rule).
 4. Report the checklist back to the user, citing 2–3 specifics from the pack to prove it landed.
 
 ## Conflict rule
 
-If both sides edited the same memory, **the pack with the newest `VERSION.md` timestamp wins wholesale — no merging.** Hand-merging divergent memories costs more tokens than it saves and produces Frankenstein facts.
+Rules/skills/templates: **the pack with the newest `VERSION.md` timestamp wins wholesale — no merging.** Hand-merging divergent rules costs more tokens than it saves and produces Frankenstein facts.
+
+**Department memory files (`memory/departments/*.md`) are the one exception — concurrent edits there are real data loss, not drift.** Before applying a pull, run `../scripts/conflict_check.py --local ~/memory/departments --incoming <pack>/memory/departments --baseline <last applied VERSION.md>` (dry-run), then `--apply` once the list is understood:
+
+- **判定标准 (sha256 decides, mtime is context only):** identical → skip; baseline proves only incoming changed → safe-apply; only local changed → keep local; **both changed since baseline, or files differ with no baseline to prove a side → conflict.**
+- **On conflict:** local file stays untouched; incoming is preserved beside it as `<name>.conflict-<timestamp>.md`; report both paths to the user — never pick a winner silently, never overwrite the whole directory over a conflict.
+- **恢复流程：** user picks one side or hand-merges into the local file → delete the `.conflict-*.md` copy → next push's `VERSION.md` manifest (with sha256, via `pack_diff_redact.py --write-manifest`) becomes the new baseline. Local-only files are never deleted by apply; deletions need explicit user confirmation.
 
 ## Why manual, never scheduled
 

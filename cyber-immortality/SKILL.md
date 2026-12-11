@@ -12,7 +12,7 @@ description: Use when the user wants their Muse to survive account switches or r
 1. **Channel:** one dedicated folder in the user's cloud drive; every rotating account connects that drive. Nothing else required.
 2. **Push** when this side changed something structural (rules/memory/skills/connectors; routine chat doesn't count): **incremental rebuild** — diff against last pack's `VERSION.md` manifest, process only changed/added/removed files; fresh `VERSION.md` (timestamp + complete manifest); secret-scan changed files + manifest integrity check; upload as a **new** entry tagged 「最新」, never overwrite in place. Keep exactly **two** packs (latest + previous).
 3. **Pull only when the user says so** — never unprompted, never scheduled. Take the 「最新」 pack with newest `VERSION.md`; apply per its `START_HERE.md` (fixed order, whole-directory replacement, deletions included); report the checklist, citing 2–3 specifics to prove it landed.
-4. **Conflict:** newest `VERSION.md` timestamp wins wholesale — no merging.
+4. **Conflict:** newest `VERSION.md` wins for rules/skills — no merging. **Exception, department memory files** (`memory/departments/*.md`): never silently overwrite. Run `scripts/conflict_check.py` before applying; both-sides-changed (or differing with no baseline) keeps local untouched, preserves incoming as a `.conflict-<timestamp>.md` copy, and the user decides. Detail: `reference/sync.md`.
 5. **Secret red line, every build:** no password/API key/token/credential value ever enters the pack; redact hits as `[REDACTED-IN-SYNC-PACK]`; record only that a key exists and where. Never ask the user for a plaintext secret.
 6. **Size caps:** pack warn >5 MB, hard-stop/trim >10 MB; handover brief warn >8 KB.
 7. **Hard limits, tell the user plainly:** connector authorizations don't travel (each account connects its own); secrets don't travel (secure entry per account); chat history doesn't travel (bridged by `handover-brief.md` in every pack).
@@ -22,3 +22,4 @@ description: Use when the user wants their Muse to survive account switches or r
 
 - **Building or rebuilding a pack** → read `templates/pack-layout.md` (what belongs in the pack) and `reference/sync.md` (push/pull/bootstrap in full) first.
 - **First-time setup** → `reference/sync.md` setup checklist + templates `START_HERE.md` / `VERSION.md` / `handover-brief.md`.
+- **Deterministic checks (run, don't eyeball):** `scripts/inspect_pack.py` (size caps), `scripts/pack_diff_redact.py` (incremental diff vs last `VERSION.md` + secret scan/redact), `scripts/conflict_check.py` (department-file conflicts); usage in `scripts/README.md`.
