@@ -12,7 +12,7 @@ Read this when: building/rebuilding a pack, pulling, or first-time setup.
 
 ## Pull — another account takes over
 
-1. **Only when the user says so** — "sync", "读同步包", or equivalent. Never pull unprompted, never on a schedule.
+1. **Only when the user says so** — "sync", "读同步包", or equivalent; or when their explicitly enabled `auto_sync` switch fires (see `auto-sync.md` gates). Never pull unprompted.
 2. Pick the pack marked latest with the newest `VERSION.md` timestamp.
 3. Apply per its `START_HERE.md`: fixed order (rules → identity/memory → cheat sheet & runbooks → skills & connectors → other memory files), whole-directory replacement, deletions included — except `memory/departments/*.md`, which go through `conflict_check.py` first (see Conflict rule).
 4. Report the checklist back to the user, citing 2–3 specifics from the pack to prove it landed.
@@ -27,10 +27,11 @@ Rules/skills/templates: **the pack with the newest `VERSION.md` timestamp wins w
 - **On conflict:** local file stays untouched; incoming is preserved beside it as `<name>.conflict-<timestamp>.md`; report both paths to the user — never pick a winner silently, never overwrite the whole directory over a conflict.
 - **恢复流程：** user picks one side or hand-merges into the local file → delete the `.conflict-*.md` copy → next push's `VERSION.md` manifest (with sha256, via `pack_diff_redact.py --write-manifest`) becomes the new baseline. Local-only files are never deleted by apply; deletions need explicit user confirmation.
 
-## Why manual, never scheduled
+## Why manual by default, auto only opt-in
 
 - **Token cost.** Building a pack means re-reading files; applying one means the other side re-reads them. On a schedule, that bill arrives daily whether or not anything changed. On request, it arrives exactly when the user is about to switch — the only moment freshness matters. (Incremental rebuild cuts the push side; the pull side still reads the pack.)
 - **No real-time sync either.** The user talks to one account at a time by design, so consistency at switch-over time is enough.
+- **Opt-in exception:** if the user explicitly enables `auto_upload` and/or `auto_sync` (independent, default off), scheduled runs follow `auto-sync.md` — parameters (time, profile), gates, fail-stop. Without that explicit enable, the manual rule above stands unchanged.
 
 ## Bootstrap — a new account joins (the one-time part)
 

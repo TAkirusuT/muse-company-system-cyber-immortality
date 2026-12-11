@@ -1,0 +1,1 @@
+{"auto_sync":{"enabled":false,"schedule":{"frequency":"daily","time":"22:30","weekdays":[],"window_minutes":90}},"auto_upload":{"custom_include":["MEMORY.md","memory/**","custom-skills/**"],"enabled":false,"profile":"full","schedule":{"frequency":"daily","time":"21:30","weekdays":[],"window_minutes":90}},"timezone":"Asia/Shanghai"}

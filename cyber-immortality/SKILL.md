@@ -1,6 +1,6 @@
 ---
 name: cyber-immortality
-description: Use when the user wants their Muse to survive account switches or rotate accounts as the same assistant — rules/memory/skills live in a cloud-drive pack kept current by a manual sync protocol. Standalone; any file layout.
+description: Use when the user wants their Muse to survive account switches or rotate accounts as the same assistant — rules/memory/skills live in a cloud-drive pack kept current by a sync protocol (manual by default, opt-in auto upload/sync switches). Standalone; any file layout.
 ---
 
 # Cyber Immortality（赛博永生）
@@ -11,7 +11,7 @@ description: Use when the user wants their Muse to survive account switches or r
 
 1. **Channel:** one dedicated folder in the user's cloud drive; every rotating account connects that drive. Nothing else required.
 2. **Push** when this side changed something structural (rules/memory/skills/connectors; routine chat doesn't count): **incremental rebuild** — diff against last pack's `VERSION.md` manifest, process only changed/added/removed files; fresh `VERSION.md` (timestamp + complete manifest); secret-scan changed files + manifest integrity check; upload as a **new** entry tagged 「最新」, never overwrite in place. Keep exactly **two** packs (latest + previous).
-3. **Pull only when the user says so** — never unprompted, never scheduled. Take the 「最新」 pack with newest `VERSION.md`; apply per its `START_HERE.md` (fixed order, whole-directory replacement, deletions included); report the checklist, citing 2–3 specifics to prove it landed.
+3. **Default manual, opt-in auto:** push/pull only when the user says so — unless they explicitly enabled `auto_upload`/`auto_sync` (independent switches, default off; time + data-profile parameters). Enabled = run by parameters under the safety gates (newer-only, conflict check, snapshot, no auto-deletions, fail-stop, one-line report). Take the 「最新」 pack with newest `VERSION.md`; apply per its `START_HERE.md`; report the checklist, citing 2–3 specifics to prove it landed. Detail: `reference/auto-sync.md`.
 4. **Conflict:** newest `VERSION.md` wins for rules/skills — no merging. **Exception, department memory files** (`memory/departments/*.md`): never silently overwrite. Run `scripts/conflict_check.py` before applying; both-sides-changed (or differing with no baseline) keeps local untouched, preserves incoming as a `.conflict-<timestamp>.md` copy, and the user decides. Detail: `reference/sync.md`.
 5. **Secret red line, every build:** no password/API key/token/credential value ever enters the pack; redact hits as `[REDACTED-IN-SYNC-PACK]`; record only that a key exists and where. Never ask the user for a plaintext secret.
 6. **Size caps:** pack warn >5 MB, hard-stop/trim >10 MB; handover brief warn >8 KB.
@@ -22,4 +22,5 @@ description: Use when the user wants their Muse to survive account switches or r
 
 - **Building or rebuilding a pack** → read `templates/pack-layout.md` (what belongs in the pack) and `reference/sync.md` (push/pull/bootstrap in full) first.
 - **First-time setup** → `reference/sync.md` setup checklist + templates `START_HERE.md` / `VERSION.md` / `handover-brief.md`.
-- **Deterministic checks (run, don't eyeball):** `scripts/inspect_pack.py` (size caps), `scripts/pack_diff_redact.py` (incremental diff vs last `VERSION.md` + secret scan/redact), `scripts/conflict_check.py` (department-file conflicts); usage in `scripts/README.md`.
+- **Deterministic checks (run, don't eyeball):** `scripts/inspect_pack.py` (size caps), `scripts/pack_diff_redact.py` (incremental diff vs last `VERSION.md` + secret scan/redact), `scripts/conflict_check.py` (department-file conflicts), `scripts/auto_sync.py` (auto switch config/due/profile/gates; never talks to the drive itself); usage in `scripts/README.md`.
+- **Enabling/disabling auto upload or auto sync, or an auto job fires** → read `reference/auto-sync.md` first; config template `templates/auto-sync.config.example.json` (default all off).
